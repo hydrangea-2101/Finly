@@ -41,11 +41,25 @@ Finly/
 
 ## Chay nhanh bang Docker Compose
 
+Tao tep `.env` tu `.env.example` (dien `POSTGRES_PASSWORD` va `SECRET_KEY`), sau do chay:
+
 ```powershell
 docker compose up -d --build
 ```
 
 Sau khi dung xong, mo tai lieu API tai `http://localhost:8000/docs` hoac kiem tra `http://localhost:8000/health`.
+
+## Chay truc tiep khong dung Docker
+
+Can co san PostgreSQL dang chay, sau do dat 2 bien moi truong `DATABASE_URL` va `SECRET_KEY` trong Terminal:
+
+```powershell
+cd backend
+pip install -r requirements.txt
+$env:DATABASE_URL = "postgresql://finly:thay_mat_khau_o_day@localhost:5432/finly_db"
+$env:SECRET_KEY = "thay_khoa_bi_mat_ngau_nhien_o_day"
+uvicorn app.main:tao_ung_dung --factory --host 127.0.0.1 --port 8000
+```
 
 ## Chay bo rao chan kiem tra cuc bo
 
