@@ -14,3 +14,7 @@ depends_on = []
 [[modules]]
 path = "app.security"
 depends_on = []
+
+[[modules]]
+path = "app.repositories"
+depends_on = ["app.schemas"]
