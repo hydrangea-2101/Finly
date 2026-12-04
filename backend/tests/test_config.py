@@ -43,6 +43,10 @@ def test_lay_secret_key_thanh_cong_va_thieu() -> None:
         os.environ.pop("SECRET_KEY", None)
         with pytest.raises(RuntimeError):
             config.lay_secret_key()
+
+        os.environ["SECRET_KEY"] = "   "
+        with pytest.raises(RuntimeError):
+            config.lay_secret_key()
     finally:
         if cu is None:
             os.environ.pop("SECRET_KEY", None)
