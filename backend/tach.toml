@@ -10,3 +10,7 @@ depends_on = []
 [[modules]]
 path = "app.schemas"
 depends_on = []
+
+[[modules]]
+path = "app.security"
+depends_on = []
