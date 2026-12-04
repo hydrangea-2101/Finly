@@ -51,7 +51,7 @@ Sau khi dung xong, mo tai lieu API tai `http://localhost:8000/docs` hoac kiem tr
 
 ```powershell
 cd backend
-$env:TEST_DATABASE_URL = "postgresql://hocvien:matkhau@localhost:5433/chi_tieu_test"
+$env:TEST_DATABASE_URL = "postgresql://finly:thay_mat_khau_o_day@localhost:5432/finly_test"
 ruff check .
 mypy .
 tach check
