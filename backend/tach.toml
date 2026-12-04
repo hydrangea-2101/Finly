@@ -1,0 +1,12 @@
+source_roots = ["."]
+exclude = ["tests/**"]
+exact = true
+root_module = "forbid"
+
+[[modules]]
+path = "app.config"
+depends_on = []
+
+[[modules]]
+path = "app.schemas"
+depends_on = []
