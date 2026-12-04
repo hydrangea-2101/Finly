@@ -21,27 +21,41 @@ def _chuan_bi_db() -> str:
     return db_url
 
 
-def test_nguoi_dung_tao_tim_va_trung_ten() -> None:
+def test_nguoi_dung_tao_tim_trung_email_va_trung_ho_ten() -> None:
     db_url = _chuan_bi_db()
 
-    id_u1 = nguoi_dung.tao_nguoi_dung(db_url, "an", "salt:hash1")
+    id_u1 = nguoi_dung.tao_nguoi_dung(
+        db_url, "an@example.com", "Nguyen Van An", "salt:hash1"
+    )
     assert id_u1 == 1
 
-    tim_ten = nguoi_dung.tim_theo_ten(db_url, "an")
-    assert tim_ten == {"id": 1, "ten_dang_nhap": "an", "mat_khau_bam": "salt:hash1"}
+    id_u2 = nguoi_dung.tao_nguoi_dung(
+        db_url, "an2@example.com", "Nguyen Van An", "salt:hash2"
+    )
+    assert id_u2 == 2
+
+    tim_email = nguoi_dung.tim_theo_email(db_url, "an@example.com")
+    assert tim_email == {
+        "id": 1,
+        "email": "an@example.com",
+        "ho_va_ten": "Nguyen Van An",
+        "mat_khau_bam": "salt:hash1",
+    }
 
     tim_id = nguoi_dung.tim_theo_id(db_url, 1)
-    assert tim_id == tim_ten
-    assert nguoi_dung.tim_theo_ten(db_url, "khong_ton_tai") is None
+    assert tim_id == tim_email
+    assert nguoi_dung.tim_theo_email(db_url, "khong_ton_tai@example.com") is None
 
     with pytest.raises(psycopg.errors.UniqueViolation):
-        nguoi_dung.tao_nguoi_dung(db_url, "an", "salt:hash2")
+        nguoi_dung.tao_nguoi_dung(
+            db_url, "an@example.com", "Nguoi Khac", "salt:hash3"
+        )
 
 
 def test_giao_dich_crud_va_loc() -> None:
     db_url = _chuan_bi_db()
-    u1 = nguoi_dung.tao_nguoi_dung(db_url, "an", "h1")
-    u2 = nguoi_dung.tao_nguoi_dung(db_url, "binh", "h2")
+    u1 = nguoi_dung.tao_nguoi_dung(db_url, "an@example.com", "An", "h1")
+    u2 = nguoi_dung.tao_nguoi_dung(db_url, "binh@example.com", "Binh", "h2")
 
     id1 = giao_dich.them_giao_dich(
         db_url, u1, "chi", 50_000, "an_uong", "An trua com tam", date(2026, 12, 1)
@@ -103,7 +117,7 @@ def test_giao_dich_crud_va_loc() -> None:
 
 def test_giao_dich_tong_hop_danh_muc_va_thang() -> None:
     db_url = _chuan_bi_db()
-    u1 = nguoi_dung.tao_nguoi_dung(db_url, "an", "h1")
+    u1 = nguoi_dung.tao_nguoi_dung(db_url, "an@example.com", "An", "h1")
 
     giao_dich.them_giao_dich(
         db_url, u1, "chi", 100_000, "an_uong", "", date(2026, 11, 10)
@@ -140,8 +154,8 @@ def test_giao_dich_tong_hop_danh_muc_va_thang() -> None:
 
 def test_han_muc_thang_them_ghi_de_va_xoa() -> None:
     db_url = _chuan_bi_db()
-    u1 = nguoi_dung.tao_nguoi_dung(db_url, "an", "h1")
-    u2 = nguoi_dung.tao_nguoi_dung(db_url, "binh", "h2")
+    u1 = nguoi_dung.tao_nguoi_dung(db_url, "an@example.com", "An", "h1")
+    u2 = nguoi_dung.tao_nguoi_dung(db_url, "binh@example.com", "Binh", "h2")
 
     assert han_muc.lay_han_muc(db_url, u1, "2026-12") is None
 

@@ -3,15 +3,20 @@ import psycopg
 from app.schemas.tai_khoan import TaiKhoanLuuTru
 
 
-def tao_nguoi_dung(db_url: str, ten_dang_nhap: str, mat_khau_bam: str) -> int:
+def tao_nguoi_dung(
+    db_url: str,
+    email: str,
+    ho_va_ten: str,
+    mat_khau_bam: str,
+) -> int:
     with psycopg.connect(db_url) as conn, conn.cursor() as cur:
         cur.execute(
             """
-            INSERT INTO nguoi_dung (ten_dang_nhap, mat_khau_bam)
-            VALUES (%s, %s)
+            INSERT INTO nguoi_dung (email, ho_va_ten, mat_khau_bam)
+            VALUES (%s, %s, %s)
             RETURNING id
             """,
-            (ten_dang_nhap, mat_khau_bam),
+            (email, ho_va_ten, mat_khau_bam),
         )
         dong = cur.fetchone()
         if dong is None:
@@ -19,23 +24,24 @@ def tao_nguoi_dung(db_url: str, ten_dang_nhap: str, mat_khau_bam: str) -> int:
         return int(dong[0])
 
 
-def tim_theo_ten(db_url: str, ten_dang_nhap: str) -> TaiKhoanLuuTru | None:
+def tim_theo_email(db_url: str, email: str) -> TaiKhoanLuuTru | None:
     with psycopg.connect(db_url) as conn, conn.cursor() as cur:
         cur.execute(
             """
-            SELECT id, ten_dang_nhap, mat_khau_bam
+            SELECT id, email, ho_va_ten, mat_khau_bam
             FROM nguoi_dung
-            WHERE ten_dang_nhap = %s
+            WHERE email = %s
             """,
-            (ten_dang_nhap,),
+            (email,),
         )
         dong = cur.fetchone()
         if dong is None:
             return None
         return {
             "id": int(dong[0]),
-            "ten_dang_nhap": str(dong[1]),
-            "mat_khau_bam": str(dong[2]),
+            "email": str(dong[1]),
+            "ho_va_ten": str(dong[2]),
+            "mat_khau_bam": str(dong[3]),
         }
 
 
@@ -43,7 +49,7 @@ def tim_theo_id(db_url: str, id_nguoi_dung: int) -> TaiKhoanLuuTru | None:
     with psycopg.connect(db_url) as conn, conn.cursor() as cur:
         cur.execute(
             """
-            SELECT id, ten_dang_nhap, mat_khau_bam
+            SELECT id, email, ho_va_ten, mat_khau_bam
             FROM nguoi_dung
             WHERE id = %s
             """,
@@ -54,6 +60,7 @@ def tim_theo_id(db_url: str, id_nguoi_dung: int) -> TaiKhoanLuuTru | None:
             return None
         return {
             "id": int(dong[0]),
-            "ten_dang_nhap": str(dong[1]),
-            "mat_khau_bam": str(dong[2]),
+            "email": str(dong[1]),
+            "ho_va_ten": str(dong[2]),
+            "mat_khau_bam": str(dong[3]),
         }

@@ -7,7 +7,8 @@ def khoi_tao_db(db_url: str) -> None:
             """
             CREATE TABLE IF NOT EXISTS nguoi_dung (
                 id SERIAL PRIMARY KEY,
-                ten_dang_nhap TEXT NOT NULL UNIQUE,
+                email TEXT NOT NULL UNIQUE,
+                ho_va_ten TEXT NOT NULL,
                 mat_khau_bam TEXT NOT NULL
             )
             """

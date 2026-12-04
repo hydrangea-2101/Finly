@@ -3,23 +3,32 @@ from typing import TypedDict
 from pydantic import BaseModel
 
 
-class YeuCauTaiKhoan(BaseModel):
-    ten_dang_nhap: str
+class YeuCauDangKy(BaseModel):
+    email: str
+    ho_va_ten: str
+    mat_khau: str
+
+
+class YeuCauDangNhap(BaseModel):
+    email: str
     mat_khau: str
 
 
 class ThongTinTaiKhoan(TypedDict):
     id: int
-    ten_dang_nhap: str
+    email: str
+    ho_va_ten: str
 
 
 class KetQuaDangNhap(TypedDict):
     id: int
-    ten_dang_nhap: str
+    email: str
+    ho_va_ten: str
     token: str
 
 
 class TaiKhoanLuuTru(TypedDict):
     id: int
-    ten_dang_nhap: str
+    email: str
+    ho_va_ten: str
     mat_khau_bam: str
