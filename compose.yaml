@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: finly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finly_local_pass}
+      POSTGRES_DB: finly_db
+    volumes:
+      - "finly_pg_data:/var/lib/postgresql/data"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "finly", "-d", "finly_db"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: "postgresql://finly:${POSTGRES_PASSWORD:-finly_local_pass}@db:5432/finly_db"
+      SECRET_KEY: "${SECRET_KEY:-finly-khoa-bi-mat-chay-thu-local}"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  finly_pg_data:
