@@ -22,3 +22,11 @@ depends_on = ["app.schemas"]
 [[modules]]
 path = "app.services"
 depends_on = ["app.repositories", "app.security", "app.schemas"]
+
+[[modules]]
+path = "app.api"
+depends_on = ["app.services", "app.schemas"]
+
+[[modules]]
+path = "app.main"
+depends_on = ["app.api", "app.config", "app.services"]
