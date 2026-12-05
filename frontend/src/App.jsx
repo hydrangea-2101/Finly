@@ -1,5 +1,8 @@
 import { useState } from "react";
 import ManHinhXacThuc from "./components/ManHinhXacThuc";
+import TabThuChi from "./components/TabThuChi";
+import TabTietKiem from "./components/TabTietKiem";
+import TabTongQuan from "./components/TabTongQuan";
 import ThanhDieuHuong from "./components/ThanhDieuHuong";
 
 const KHOA_LUU_PHIEN = "finly_phien";
@@ -49,10 +52,15 @@ export default function App() {
       />
 
       <main className="max-w-5xl mx-auto p-4 sm:p-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-6 text-slate-600">
-          Đang mở tab: <strong>{tabDangChon}</strong> (nội dung chi tiết sẽ gắn
-          ở PR 11).
-        </div>
+        {tabDangChon === "tong_quan" && (
+          <TabTongQuan token={phien.token} onHetPhien={xuLyDangXuat} />
+        )}
+        {tabDangChon === "thu_chi" && (
+          <TabThuChi token={phien.token} onHetPhien={xuLyDangXuat} />
+        )}
+        {tabDangChon === "tiet_kiem" && (
+          <TabTietKiem token={phien.token} onHetPhien={xuLyDangXuat} />
+        )}
       </main>
     </div>
   );

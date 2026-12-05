@@ -61,6 +61,18 @@ $env:SECRET_KEY = "thay_khoa_bi_mat_ngau_nhien_o_day"
 uvicorn app.main:tao_ung_dung --factory --host 127.0.0.1 --port 8000
 ```
 
+## Chay giao dien Frontend (React + Vite + Tailwind CSS)
+
+Dam bao Backend dang chay tai `http://localhost:8000` (qua Docker Compose hoac `uvicorn`), sau do chay:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Mo trinh duyet tai `http://localhost:5173` de su dung ung dung Finly.
+
 ## Chay bo rao chan kiem tra cuc bo
 
 ```powershell
