@@ -52,6 +52,26 @@ def test_health_va_danh_muc() -> None:
     assert "thu_nhap_khac" in du_lieu["thu"]
 
 
+def test_cors_header_cho_phep_frontend() -> None:
+    client = _tao_client_sach()
+
+    res_cho_phep = client.get(
+        "/api/v1/danh-muc",
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert res_cho_phep.status_code == 200
+    assert (
+        res_cho_phep.headers.get("access-control-allow-origin")
+        == "http://localhost:5173"
+    )
+
+    res_khong_cho_phep = client.get(
+        "/api/v1/danh-muc",
+        headers={"Origin": "http://web-la.example.com"},
+    )
+    assert res_khong_cho_phep.headers.get("access-control-allow-origin") is None
+
+
 def test_tai_khoan_dang_ky_dang_nhap_va_ma_loi() -> None:
     client = _tao_client_sach()
 
@@ -291,6 +311,12 @@ def test_han_muc_tong_quan_va_tiet_kiem_http() -> None:
         "chi_theo_danh_muc": [{"danh_muc": "nha_o", "tong_tien": 6_000_000}],
         "thu_theo_danh_muc": [{"danh_muc": "luong", "tong_tien": 10_000_000}],
     }
+
+    h_binh = _dang_ky_va_lay_header(client, "binh@example.com", "Binh")
+    res_tq_binh = client.get("/api/v1/tong-quan/2026-11", headers=h_binh)
+    assert res_tq_binh.status_code == 200
+    assert res_tq_binh.json()["han_muc"] is None
+    assert res_tq_binh.json()["vuot_han_muc"] is False
 
     res_tk = client.get("/api/v1/tiet-kiem", headers=h_an)
     assert res_tk.status_code == 200

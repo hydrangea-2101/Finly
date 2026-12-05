@@ -118,6 +118,19 @@ def test_tong_quan_thang_vuot_han_muc_va_tach_nguoi_dung() -> None:
         ],
     }
 
+    # Kiem tra co lap han muc cho u2 (chua dat han muc va khi dat han muc rieng)
+    kq_u2_chua_dat = bao_cao.lay_tong_quan_thang(db_url, u2, "2026-12")
+    assert kq_u2_chua_dat["han_muc"] is None
+    assert kq_u2_chua_dat["con_lai_trong_han_muc"] is None
+    assert kq_u2_chua_dat["vuot_han_muc"] is False
+
+    han_muc.dat_han_muc(db_url, u2, "2026-12", 10_000_000)
+    kq_u2_co_hm = bao_cao.lay_tong_quan_thang(db_url, u2, "2026-12")
+    assert kq_u2_co_hm["han_muc"] == 10_000_000
+    assert kq_u2_co_hm["con_lai_trong_han_muc"] == 1_000_000
+    assert kq_u2_co_hm["vuot_han_muc"] is False
+    assert bao_cao.lay_tong_quan_thang(db_url, u1, "2026-12")["han_muc"] == 3_000_000
+
 
 def test_tiet_kiem_cong_don_tru_hut_va_tu_dong_cap_nhat() -> None:
     db_url, u1, u2 = _chuan_bi_db()

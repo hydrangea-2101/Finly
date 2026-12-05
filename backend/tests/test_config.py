@@ -52,3 +52,21 @@ def test_lay_secret_key_thanh_cong_va_thieu() -> None:
             os.environ.pop("SECRET_KEY", None)
         else:
             os.environ["SECRET_KEY"] = cu
+
+
+def test_lay_cors_origins_mac_dinh_va_tuy_chinh() -> None:
+    cu = os.environ.get("CORS_ORIGINS")
+    try:
+        os.environ.pop("CORS_ORIGINS", None)
+        assert config.lay_cors_origins() == ["http://localhost:5173"]
+
+        os.environ["CORS_ORIGINS"] = " http://localhost:5173 , http://127.0.0.1:5173 "
+        assert config.lay_cors_origins() == [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+        ]
+    finally:
+        if cu is None:
+            os.environ.pop("CORS_ORIGINS", None)
+        else:
+            os.environ["CORS_ORIGINS"] = cu

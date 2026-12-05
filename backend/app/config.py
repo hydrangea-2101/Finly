@@ -13,3 +13,17 @@ def lay_secret_key() -> str:
     if not secret_key:
         raise RuntimeError("Chua cau hinh bien moi truong SECRET_KEY.")
     return secret_key
+
+
+def lay_cors_origins() -> list[str]:
+    gia_tri = os.environ.get("CORS_ORIGINS", "").strip()
+    if not gia_tri:
+        return ["http://localhost:5173"]
+    ket_qua: list[str] = []
+    for muc in gia_tri.split(","):
+        dia_chi = muc.strip()
+        if dia_chi:
+            ket_qua.append(dia_chi)
+    if not ket_qua:
+        return ["http://localhost:5173"]
+    return ket_qua

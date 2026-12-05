@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import config
@@ -10,6 +11,7 @@ def tao_ung_dung(
     db_url: str | None = None,
     secret_key: str | None = None,
     khoi_tao_du_lieu: bool = True,
+    cors_origins: list[str] | None = None,
 ) -> FastAPI:
     ket_noi = db_url
     if ket_noi is None:
@@ -19,10 +21,20 @@ def tao_ung_dung(
     if khoa_bi_mat is None:
         khoa_bi_mat = config.lay_secret_key()
 
+    danh_sach_origin = cors_origins
+    if danh_sach_origin is None:
+        danh_sach_origin = config.lay_cors_origins()
+
     if khoi_tao_du_lieu:
         svc_tai_khoan.khoi_tao_he_thong(ket_noi)
 
     ung_dung = FastAPI(title="Finly API", version="1.0.0")
+    ung_dung.add_middleware(
+        CORSMiddleware,
+        allow_origins=danh_sach_origin,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     @ung_dung.exception_handler(Exception)
     def xu_ly_loi_he_thong(_request: Request, _exc: Exception) -> JSONResponse:
