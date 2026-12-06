@@ -8,9 +8,10 @@ Finly la he thong Backend API (FastAPI + PostgreSQL) giup nguoi dung ghi chep kh
 Finly/
 ├── .github/workflows/ci.yml   # CI chay ruff, mypy --strict, tach, pytest + PostgreSQL
 ├── .env.example               # Mau bien moi truong
-├── compose.yaml               # Dong goi db (PostgreSQL 16) + api (FastAPI)
-└── backend/
-    ├── Dockerfile
+├── compose.yaml               # Dong goi tron bo db (PostgreSQL 16) + api (FastAPI) + frontend (Nginx)
+├── backend/
+│   ├── .dockerignore
+│   ├── Dockerfile
     ├── pyproject.toml         # Cau hinh ruff (E,F,W,I,B,A,SIM,PT,PGH) + mypy strict
     ├── tach.toml              # Do thi phu thuoc kien truc 1 chieu
     ├── requirements.txt
@@ -24,6 +25,10 @@ Finly/
     │   ├── services/          # Tang nghiep vu, danh muc, phan quyen, bao cao
     │   └── api/               # Tang cong HTTP FastAPI (/api/v1/...)
     └── tests/                 # Bo kiem thu tu dong pytest
+└── frontend/
+    ├── .dockerignore
+    ├── Dockerfile             # Multi-stage Build (Node 24 build dist/ + Nginx phat tep tinh)
+    └── src/                   # Giao dien React + Vite + Tailwind CSS
 ```
 
 ## Cac cong API chinh
@@ -47,7 +52,9 @@ Tao tep `.env` tu `.env.example` (dien `POSTGRES_PASSWORD` va `SECRET_KEY`), sau
 docker compose up -d --build
 ```
 
-Sau khi dung xong, mo tai lieu API tai `http://localhost:8000/docs` hoac kiem tra `http://localhost:8000/health`.
+Sau khi dung xong:
+- Mo giao dien nguoi dung (Frontend `Nginx`) tai `http://localhost:3000`.
+- Mo tai lieu API (Backend `FastAPI`) tai `http://localhost:8000/docs` hoac kiem tra `http://localhost:8000/health`.
 
 ## Chay truc tiep khong dung Docker
 
