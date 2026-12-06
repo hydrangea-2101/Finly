@@ -8,6 +8,7 @@ import {
   themGiaoDich,
   xoaGiaoDich,
 } from "../api/finlyApi";
+import { IconDanhMuc, layMauDanhMuc } from "./BieuTuong";
 
 function layNgayHomNay() {
   const homNay = new Date();
@@ -24,7 +25,6 @@ export default function TabThuChi({ token, onHetPhien }) {
   const [loi, setLoi] = useState("");
   const [thongBao, setThongBao] = useState("");
 
-  // Form them / sua
   const [idDangSua, setIdDangSua] = useState(null);
   const [loai, setLoai] = useState("chi");
   const [soTien, setSoTien] = useState("");
@@ -32,7 +32,6 @@ export default function TabThuChi({ token, onHetPhien }) {
   const [moTa, setMoTa] = useState("");
   const [ngay, setNgay] = useState(() => layNgayHomNay());
 
-  // Bo loc danh sach
   const [kieuLocThoiGian, setKieuLocThoiGian] = useState("thang");
   const [locThang, setLocThang] = useState(() => layNgayHomNay().slice(0, 7));
   const [locNgay, setLocNgay] = useState(() => layNgayHomNay());
@@ -171,255 +170,308 @@ export default function TabThuChi({ token, onHetPhien }) {
   const danhMucDangChon = danhMucHeThong[loai] || [];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">
-          {idDangSua !== null ? "Sửa giao dịch" : "Thêm thu / chi mới"}
+    <div className="flex flex-col gap-6">
+      <div>
+        <h2 className="text-xl font-bold text-white tracking-tight">
+          Quản lý thu chi
         </h2>
-
-        {loi && (
-          <div className="mb-3 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">
-            {loi}
-          </div>
-        )}
-        {thongBao && (
-          <div className="mb-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-            {thongBao}
-          </div>
-        )}
-
-        <form onSubmit={xuLyLuuGiaoDich} className="flex flex-col gap-3">
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => doiLoaiForm("chi")}
-              className={`py-2 rounded-lg text-sm font-medium border cursor-pointer ${
-                loai === "chi"
-                  ? "bg-rose-600 text-white border-rose-600"
-                  : "bg-white text-slate-700 border-slate-300"
-              }`}
-            >
-              Khoản chi
-            </button>
-            <button
-              type="button"
-              onClick={() => doiLoaiForm("thu")}
-              className={`py-2 rounded-lg text-sm font-medium border cursor-pointer ${
-                loai === "thu"
-                  ? "bg-emerald-600 text-white border-emerald-600"
-                  : "bg-white text-slate-700 border-slate-300"
-              }`}
-            >
-              Khoản thu
-            </button>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Số tiền (VNĐ)
-            </label>
-            <input
-              type="number"
-              required
-              min={1}
-              value={soTien}
-              onChange={(e) => setSoTien(e.target.value)}
-              placeholder="50000"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Danh mục
-            </label>
-            <select
-              value={danhMuc}
-              onChange={(e) => setDanhMuc(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
-            >
-              {danhMucDangChon.map((ma) => (
-                <option key={ma} value={ma}>
-                  {tenDanhMucHienThi(ma)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Ngày phát sinh
-            </label>
-            <input
-              type="date"
-              required
-              value={ngay}
-              onChange={(e) => setNgay(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Mô tả (tùy chọn)
-            </label>
-            <input
-              type="text"
-              value={moTa}
-              onChange={(e) => setMoTa(e.target.value)}
-              placeholder="Ví dụ: Ăn trưa cơm tấm"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-            />
-          </div>
-
-          <div className="flex gap-2 mt-1">
-            <button
-              type="submit"
-              className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg cursor-pointer"
-            >
-              {idDangSua !== null ? "Cập nhật" : "Thêm giao dịch"}
-            </button>
-            {idDangSua !== null && (
-              <button
-                type="button"
-                onClick={datLaiForm}
-                className="px-3 py-2 border border-slate-300 text-slate-700 text-sm rounded-lg cursor-pointer"
-              >
-                Hủy
-              </button>
-            )}
-          </div>
-        </form>
+        <p className="text-sm text-slate-400 mt-0.5">
+          Ghi chép giao dịch hằng ngày, lọc theo thời gian và tìm kiếm nhanh
+        </p>
       </div>
 
-      <div className="lg:col-span-2 flex flex-col gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center gap-3">
-          <select
-            value={kieuLocThoiGian}
-            onChange={(e) => setKieuLocThoiGian(e.target.value)}
-            className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white"
-          >
-            <option value="thang">Theo tháng</option>
-            <option value="ngay">Theo ngày</option>
-            <option value="tat_ca">Tất cả</option>
-          </select>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div className="bg-[#14171D] border border-[#262B36] rounded-2xl p-5">
+          <h3 className="text-base font-semibold text-white mb-4">
+            {idDangSua !== null ? "Sửa giao dịch" : "Thêm thu / chi mới"}
+          </h3>
 
-          {kieuLocThoiGian === "thang" && (
-            <input
-              type="month"
-              value={locThang}
-              onChange={(e) => setLocThang(e.target.value)}
-              className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm"
-            />
+          {loi && (
+            <div className="mb-3 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
+              {loi}
+            </div>
           )}
-          {kieuLocThoiGian === "ngay" && (
-            <input
-              type="date"
-              value={locNgay}
-              onChange={(e) => setLocNgay(e.target.value)}
-              className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm"
-            />
+          {thongBao && (
+            <div className="mb-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm">
+              {thongBao}
+            </div>
           )}
 
-          <select
-            value={locLoai}
-            onChange={(e) => setLocLoai(e.target.value)}
-            className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white"
-          >
-            <option value="">Cả thu & chi</option>
-            <option value="chi">Chỉ khoản chi</option>
-            <option value="thu">Chỉ khoản thu</option>
-          </select>
+          <form onSubmit={xuLyLuuGiaoDich} className="flex flex-col gap-3.5">
+            <div className="grid grid-cols-2 gap-2 bg-[#0B0D10] p-1 rounded-xl border border-[#262B36]">
+              <button
+                type="button"
+                onClick={() => doiLoaiForm("chi")}
+                className={`py-2 rounded-lg text-sm font-semibold transition cursor-pointer ${
+                  loai === "chi"
+                    ? "bg-rose-500/20 text-rose-400 border border-rose-500/40"
+                    : "text-slate-400 hover:text-slate-200 border border-transparent"
+                }`}
+              >
+                Khoản chi
+              </button>
+              <button
+                type="button"
+                onClick={() => doiLoaiForm("thu")}
+                className={`py-2 rounded-lg text-sm font-semibold transition cursor-pointer ${
+                  loai === "thu"
+                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
+                    : "text-slate-400 hover:text-slate-200 border border-transparent"
+                }`}
+              >
+                Khoản thu
+              </button>
+            </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              taiDanhSach();
-            }}
-            className="flex items-center gap-2 flex-1 min-w-44"
-          >
-            <input
-              type="text"
-              value={locTuKhoa}
-              onChange={(e) => setLocTuKhoa(e.target.value)}
-              placeholder="Tìm trong mô tả..."
-              className="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-sm"
-            />
-            <button
-              type="submit"
-              className="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-sm rounded-lg cursor-pointer"
-            >
-              Tìm
-            </button>
+            <div>
+              <label
+                htmlFor="gd-so-tien"
+                className="block text-sm font-medium text-slate-300 mb-1.5"
+              >
+                Số tiền (VNĐ)
+              </label>
+              <input
+                id="gd-so-tien"
+                type="number"
+                required
+                min={1}
+                step={1}
+                value={soTien}
+                onChange={(e) => setSoTien(e.target.value)}
+                placeholder="50000"
+                className="w-full px-3.5 py-2.5 bg-[#1A1E26] border border-[#262B36] rounded-xl text-sm text-slate-100 placeholder-slate-500 tabular-nums focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="gd-danh-muc"
+                className="block text-sm font-medium text-slate-300 mb-1.5"
+              >
+                Danh mục
+              </label>
+              <select
+                id="gd-danh-muc"
+                value={danhMuc}
+                onChange={(e) => setDanhMuc(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-[#1A1E26] border border-[#262B36] rounded-xl text-sm text-slate-100 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
+              >
+                {danhMucDangChon.map((ma) => (
+                  <option key={ma} value={ma} className="bg-[#14171D]">
+                    {tenDanhMucHienThi(ma)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="gd-ngay"
+                className="block text-sm font-medium text-slate-300 mb-1.5"
+              >
+                Ngày phát sinh
+              </label>
+              <input
+                id="gd-ngay"
+                type="date"
+                required
+                value={ngay}
+                onChange={(e) => setNgay(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-[#1A1E26] border border-[#262B36] rounded-xl text-sm text-slate-100 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="gd-mo-ta"
+                className="block text-sm font-medium text-slate-300 mb-1.5"
+              >
+                Mô tả (tùy chọn)
+              </label>
+              <input
+                id="gd-mo-ta"
+                type="text"
+                value={moTa}
+                onChange={(e) => setMoTa(e.target.value)}
+                placeholder="Ví dụ: Ăn trưa cơm tấm"
+                className="w-full px-3.5 py-2.5 bg-[#1A1E26] border border-[#262B36] rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
+              />
+            </div>
+
+            <div className="flex gap-2 mt-1">
+              <button
+                type="submit"
+                className="flex-1 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-xl shadow-sm shadow-orange-500/20 transition cursor-pointer"
+              >
+                {idDangSua !== null ? "Cập nhật" : "Thêm giao dịch"}
+              </button>
+              {idDangSua !== null && (
+                <button
+                  type="button"
+                  onClick={datLaiForm}
+                  className="px-3.5 py-2.5 bg-[#1A1E26] border border-[#262B36] hover:bg-[#222733] text-slate-300 text-sm font-medium rounded-xl transition cursor-pointer"
+                >
+                  Hủy
+                </button>
+              )}
+            </div>
           </form>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <h3 className="font-semibold text-slate-900 mb-3">
-            Danh sách giao dịch ({danhSach.length})
-          </h3>
+        <div className="lg:col-span-2 flex flex-col gap-4">
+          <div className="bg-[#14171D] border border-[#262B36] rounded-2xl p-4 flex flex-wrap items-center gap-3">
+            <select
+              aria-label="Kiểu lọc thời gian"
+              value={kieuLocThoiGian}
+              onChange={(e) => setKieuLocThoiGian(e.target.value)}
+              className="px-3 py-2 bg-[#1A1E26] border border-[#262B36] rounded-xl text-sm text-slate-100 focus:outline-none focus:border-orange-500"
+            >
+              <option value="thang" className="bg-[#14171D]">
+                Theo tháng
+              </option>
+              <option value="ngay" className="bg-[#14171D]">
+                Theo ngày
+              </option>
+              <option value="tat_ca" className="bg-[#14171D]">
+                Tất cả
+              </option>
+            </select>
 
-          {dangTai ? (
-            <p className="text-sm text-slate-500">Đang tải danh sách...</p>
-          ) : danhSach.length === 0 ? (
-            <p className="text-sm text-slate-500">
-              Không có giao dịch nào khớp bộ lọc hiện tại.
-            </p>
-          ) : (
-            <div className="flex flex-col divide-y divide-slate-100">
-              {danhSach.map((gd) => (
-                <div
-                  key={gd.id}
-                  className="py-3 flex flex-wrap items-center justify-between gap-3"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                          gd.loai === "thu"
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-rose-100 text-rose-700"
-                        }`}
-                      >
-                        {tenDanhMucHienThi(gd.danh_muc)}
-                      </span>
-                      <span className="text-xs text-slate-500">{gd.ngay}</span>
-                    </div>
-                    <p className="text-sm text-slate-800 mt-1">
-                      {gd.mo_ta || "(Không có mô tả)"}
-                    </p>
-                  </div>
+            {kieuLocThoiGian === "thang" && (
+              <input
+                aria-label="Lọc theo tháng"
+                type="month"
+                value={locThang}
+                onChange={(e) => setLocThang(e.target.value)}
+                className="px-3 py-2 bg-[#1A1E26] border border-[#262B36] rounded-xl text-sm text-slate-100 focus:outline-none focus:border-orange-500"
+              />
+            )}
+            {kieuLocThoiGian === "ngay" && (
+              <input
+                aria-label="Lọc theo ngày"
+                type="date"
+                value={locNgay}
+                onChange={(e) => setLocNgay(e.target.value)}
+                className="px-3 py-2 bg-[#1A1E26] border border-[#262B36] rounded-xl text-sm text-slate-100 focus:outline-none focus:border-orange-500"
+              />
+            )}
 
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`font-semibold text-sm ${
-                        gd.loai === "thu"
-                          ? "text-emerald-700"
-                          : "text-rose-600"
-                      }`}
-                    >
-                      {gd.loai === "thu" ? "+" : "-"}
-                      {dinhDangTien(gd.so_tien)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => batDauSua(gd)}
-                      className="text-xs px-2.5 py-1 border border-slate-300 rounded-md text-slate-700 hover:bg-slate-50 cursor-pointer"
-                    >
-                      Sửa
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => xuLyXoa(gd.id)}
-                      className="text-xs px-2.5 py-1 border border-rose-200 rounded-md text-rose-600 hover:bg-rose-50 cursor-pointer"
-                    >
-                      Xóa
-                    </button>
-                  </div>
-                </div>
-              ))}
+            <select
+              aria-label="Lọc theo loại giao dịch"
+              value={locLoai}
+              onChange={(e) => setLocLoai(e.target.value)}
+              className="px-3 py-2 bg-[#1A1E26] border border-[#262B36] rounded-xl text-sm text-slate-100 focus:outline-none focus:border-orange-500"
+            >
+              <option value="" className="bg-[#14171D]">
+                Cả thu & chi
+              </option>
+              <option value="chi" className="bg-[#14171D]">
+                Chỉ khoản chi
+              </option>
+              <option value="thu" className="bg-[#14171D]">
+                Chỉ khoản thu
+              </option>
+            </select>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                taiDanhSach();
+              }}
+              className="flex items-center gap-2 flex-1 min-w-0 w-full sm:w-auto"
+            >
+              <input
+                aria-label="Tìm trong mô tả"
+                type="text"
+                value={locTuKhoa}
+                onChange={(e) => setLocTuKhoa(e.target.value)}
+                placeholder="Tìm trong mô tả..."
+                className="flex-1 min-w-0 px-3 py-2 bg-[#1A1E26] border border-[#262B36] rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500"
+              />
+              <button
+                type="submit"
+                className="shrink-0 px-3.5 py-2 bg-[#222733] hover:bg-[#2C3344] border border-[#2F3646] text-slate-100 text-sm font-medium rounded-xl transition cursor-pointer"
+              >
+                Tìm
+              </button>
+            </form>
+          </div>
+
+          <div className="bg-[#14171D] border border-[#262B36] rounded-2xl p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-white">
+                Danh sách giao dịch ({danhSach.length})
+              </h3>
             </div>
-          )}
+
+            {dangTai ? (
+              <p className="text-sm text-slate-400">Đang tải danh sách...</p>
+            ) : danhSach.length === 0 ? (
+              <p className="text-sm text-slate-400 py-6 text-center">
+                Không có giao dịch nào khớp bộ lọc hiện tại.
+              </p>
+            ) : (
+              <div className="flex flex-col divide-y divide-[#262B36]/80">
+                {danhSach.map((gd) => {
+                  const mau = layMauDanhMuc(gd.danh_muc);
+                  return (
+                    <div
+                      key={gd.id}
+                      className="py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-[#1A1E26]/40 -mx-2 px-2 rounded-xl transition"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${mau.nen}`}
+                        >
+                          <IconDanhMuc maDanhMuc={gd.danh_muc} className="w-5 h-5" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-semibold text-slate-100">
+                              {tenDanhMucHienThi(gd.danh_muc)}
+                            </span>
+                            <span className="text-xs text-slate-500 tabular-nums">
+                              {gd.ngay}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-400 mt-0.5 truncate">
+                            {gd.mo_ta || "(Không có mô tả)"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 ml-auto">
+                        <span
+                          className={`font-bold text-sm tabular-nums ${
+                            gd.loai === "thu"
+                              ? "text-emerald-400"
+                              : "text-rose-400"
+                          }`}
+                        >
+                          {gd.loai === "thu" ? "+" : "-"}
+                          {dinhDangTien(gd.so_tien)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => batDauSua(gd)}
+                          className="text-xs px-2.5 py-1.5 bg-[#1A1E26] border border-[#262B36] rounded-lg text-slate-300 hover:text-white hover:border-slate-500 transition cursor-pointer"
+                        >
+                          Sửa
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => xuLyXoa(gd.id)}
+                          className="text-xs px-2.5 py-1.5 bg-rose-500/10 border border-rose-500/25 rounded-lg text-rose-400 hover:bg-rose-500/20 transition cursor-pointer"
+                        >
+                          Xóa
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
