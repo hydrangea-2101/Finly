@@ -27,7 +27,7 @@ export function LogoFinly({ kichThuoc = "w-9 h-9" }) {
     <div
       className={`${kichThuoc} rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/20 shrink-0`}
     >
-      <svg viewBox="0 0 24 24" className="w-5 h-5 text-white" fill="none">
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="w-5 h-5 text-white" fill="none">
         <path
           d="M6 5h12v3.5H10v3.5h6.5v3.5H10V20H6V5z"
           fill="currentColor"
@@ -41,7 +41,7 @@ export function LogoFinly({ kichThuoc = "w-9 h-9" }) {
 export function IconTab({ ma, className = "w-5 h-5" }) {
   if (ma === "tong_quan") {
     return (
-      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="3" width="7" height="9" rx="2" />
         <rect x="14" y="3" width="7" height="5" rx="2" />
         <rect x="14" y="12" width="7" height="9" rx="2" />
@@ -51,7 +51,7 @@ export function IconTab({ ma, className = "w-5 h-5" }) {
   }
   if (ma === "thu_chi") {
     return (
-      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M7 10l5-5 5 5" />
         <path d="M12 5v14" />
         <path d="M17 14l-5 5-5-5" />
@@ -59,7 +59,7 @@ export function IconTab({ ma, className = "w-5 h-5" }) {
     );
   }
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z" />
       <path d="M2 9v1c0 1.1.9 2 2 2h1" />
       <circle cx="16" cy="11" r="1" fill="currentColor" />
@@ -69,7 +69,7 @@ export function IconTab({ ma, className = "w-5 h-5" }) {
 
 export function IconDangXuat({ className = "w-4 h-4" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
       <polyline points="16 17 21 12 16 7" />
       <line x1="21" y1="12" x2="9" y2="12" />
@@ -79,6 +79,7 @@ export function IconDangXuat({ className = "w-4 h-4" }) {
 
 export function IconDanhMuc({ maDanhMuc, className = "w-4 h-4" }) {
   const props = {
+    "aria-hidden": "true",
     className,
     viewBox: "0 0 24 24",
     fill: "none",

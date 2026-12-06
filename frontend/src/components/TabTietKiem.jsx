@@ -1,6 +1,19 @@
 import { useEffect, useState } from "react";
 import { dinhDangTien, layBaoCaoTietKiem } from "../api/finlyApi";
 
+function dinhDangTienNgan(soTien) {
+  if (soTien >= 1_000_000_000) {
+    return `${(soTien / 1_000_000_000).toFixed(1).replace(/\.0$/, "")}tỷ`;
+  }
+  if (soTien >= 1_000_000) {
+    return `${(soTien / 1_000_000).toFixed(1).replace(/\.0$/, "")}tr`;
+  }
+  if (soTien >= 1_000) {
+    return `${Math.round(soTien / 1_000)}k`;
+  }
+  return `${soTien}đ`;
+}
+
 function BieuDoCotThuChi({ danhSachThang }) {
   const cacThangGanNhat = danhSachThang.slice(-6);
   const giaTriLonNhat = Math.max(
@@ -9,7 +22,7 @@ function BieuDoCotThuChi({ danhSachThang }) {
   );
 
   return (
-    <div className="bg-[#14171D] border border-[#262B36] rounded-2xl p-5">
+    <div className="finly-card rounded-2xl p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
           <h3 className="font-semibold text-white">
@@ -31,32 +44,46 @@ function BieuDoCotThuChi({ danhSachThang }) {
         </div>
       </div>
 
-      <div className="h-52 flex items-end justify-around gap-3 pt-4 border-b border-[#262B36] pb-3">
+      <div className="h-56 flex items-end justify-around gap-3 pt-6 border-b border-[#262B36] pb-3">
         {cacThangGanNhat.map((dong) => {
           const caoThu = Math.max(
-            dong.tong_thu > 0 ? 6 : 0,
+            dong.tong_thu > 0 ? 8 : 0,
             Math.round((dong.tong_thu / giaTriLonNhat) * 100),
           );
           const caoChi = Math.max(
-            dong.tong_chi > 0 ? 6 : 0,
+            dong.tong_chi > 0 ? 8 : 0,
             Math.round((dong.tong_chi / giaTriLonNhat) * 100),
           );
           return (
             <div
               key={dong.thang}
-              className="flex-1 max-w-24 flex flex-col items-center gap-2 h-full justify-end"
+              className="flex-1 max-w-28 flex flex-col items-center gap-2 h-full justify-end"
             >
-              <div className="w-full flex items-end justify-center gap-1.5 h-40">
-                <div
-                  title={`Thu ${dong.thang}: ${dinhDangTien(dong.tong_thu)}`}
-                  className="w-5 sm:w-7 rounded-t-md bg-emerald-500/85 hover:bg-emerald-400 transition-all"
-                  style={{ height: `${caoThu}%` }}
-                />
-                <div
-                  title={`Chi ${dong.thang}: ${dinhDangTien(dong.tong_chi)}`}
-                  className="w-5 sm:w-7 rounded-t-md bg-rose-500/85 hover:bg-rose-400 transition-all"
-                  style={{ height: `${caoChi}%` }}
-                />
+              <div className="w-full flex items-end justify-center gap-2 h-40">
+                <div className="flex flex-col items-center justify-end h-full gap-1">
+                  {dong.tong_thu > 0 && (
+                    <span className="text-[10px] font-medium text-emerald-400 tabular-nums">
+                      {dinhDangTienNgan(dong.tong_thu)}
+                    </span>
+                  )}
+                  <div
+                    title={`Thu ${dong.thang}: ${dinhDangTien(dong.tong_thu)}`}
+                    className="w-6 sm:w-8 rounded-t-md bg-emerald-500/85 hover:bg-emerald-400 transition-all"
+                    style={{ height: `${caoThu}%` }}
+                  />
+                </div>
+                <div className="flex flex-col items-center justify-end h-full gap-1">
+                  {dong.tong_chi > 0 && (
+                    <span className="text-[10px] font-medium text-rose-400 tabular-nums">
+                      {dinhDangTienNgan(dong.tong_chi)}
+                    </span>
+                  )}
+                  <div
+                    title={`Chi ${dong.thang}: ${dinhDangTien(dong.tong_chi)}`}
+                    className="w-6 sm:w-8 rounded-t-md bg-rose-500/85 hover:bg-rose-400 transition-all"
+                    style={{ height: `${caoChi}%` }}
+                  />
+                </div>
               </div>
               <span className="text-xs text-slate-400 tabular-nums">
                 {dong.thang}

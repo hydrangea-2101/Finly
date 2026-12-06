@@ -201,8 +201,9 @@ export default function TabThuChi({ token, onHetPhien }) {
             <div className="grid grid-cols-2 gap-2 bg-[#0B0D10] p-1 rounded-xl border border-[#262B36]">
               <button
                 type="button"
+                aria-pressed={loai === "chi"}
                 onClick={() => doiLoaiForm("chi")}
-                className={`py-2 rounded-lg text-sm font-semibold transition cursor-pointer ${
+                className={`py-2 rounded-lg text-sm font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${
                   loai === "chi"
                     ? "bg-rose-500/20 text-rose-400 border border-rose-500/40"
                     : "text-slate-400 hover:text-slate-200 border border-transparent"
@@ -212,8 +213,9 @@ export default function TabThuChi({ token, onHetPhien }) {
               </button>
               <button
                 type="button"
+                aria-pressed={loai === "thu"}
                 onClick={() => doiLoaiForm("thu")}
-                className={`py-2 rounded-lg text-sm font-semibold transition cursor-pointer ${
+                className={`py-2 rounded-lg text-sm font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                   loai === "thu"
                     ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
                     : "text-slate-400 hover:text-slate-200 border border-transparent"

@@ -35,8 +35,9 @@ export default function ThanhDieuHuong({
               <button
                 key={tab.ma}
                 type="button"
+                aria-current={dangChon ? "page" : undefined}
                 onClick={() => onChonTab(tab.ma)}
-                className={`relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer ${
+                className={`relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#11141A] ${
                   dangChon
                     ? "bg-orange-500/12 text-orange-400 border border-orange-500/25"
                     : "text-slate-400 hover:text-slate-100 hover:bg-[#1A1E26] border border-transparent"
@@ -68,7 +69,7 @@ export default function ThanhDieuHuong({
           <button
             type="button"
             onClick={onDangXuat}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#11141A]"
           >
             <IconDangXuat className="w-4 h-4" />
             <span>Đăng xuất</span>
@@ -108,8 +109,9 @@ export default function ThanhDieuHuong({
             <button
               key={tab.ma}
               type="button"
+              aria-current={dangChon ? "page" : undefined}
               onClick={() => onChonTab(tab.ma)}
-              className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer ${
+              className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${
                 dangChon ? "text-orange-400 bg-orange-500/10" : "text-slate-400"
               }`}
             >

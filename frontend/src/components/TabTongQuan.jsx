@@ -16,13 +16,14 @@ function layThangHienTai() {
 }
 
 function BieuDoDonutChiTieu({ danhSachChi, tongChi }) {
+  const [danhMucNoiBat, setDanhMucNoiBat] = useState(null);
   const banKinh = 68;
   const chuVi = 2 * Math.PI * banKinh;
 
   if (danhSachChi.length === 0 || tongChi <= 0) {
     return (
       <div className="flex flex-col items-center justify-center py-8 text-center">
-        <svg viewBox="0 0 180 180" className="w-40 h-40">
+        <svg aria-hidden="true" viewBox="0 0 180 180" className="w-40 h-40">
           <circle
             cx="90"
             cy="90"
@@ -71,10 +72,17 @@ function BieuDoDonutChiTieu({ danhSachChi, tongChi }) {
     return cung;
   });
 
+  const cungDangXem = cacCung.find((c) => c.danh_muc === danhMucNoiBat) || null;
+
   return (
     <div className="flex flex-col sm:flex-row items-center gap-6">
       <div className="relative shrink-0">
-        <svg viewBox="0 0 180 180" className="w-44 h-44 -rotate-90">
+        <svg
+          role="img"
+          aria-label={`Biểu đồ phân bổ chi tiêu, tổng chi ${dinhDangTien(tongChi)}`}
+          viewBox="0 0 180 180"
+          className="w-44 h-44 -rotate-90"
+        >
           <circle
             cx="90"
             cy="90"
@@ -83,54 +91,77 @@ function BieuDoDonutChiTieu({ danhSachChi, tongChi }) {
             stroke="#1A1E26"
             strokeWidth="20"
           />
-          {cacCung.map((cung) => (
-            <circle
-              key={cung.danh_muc}
-              cx="90"
-              cy="90"
-              r={banKinh}
-              fill="none"
-              stroke={cung.mau.hex}
-              strokeWidth="20"
-              strokeDasharray={`${Math.max(cung.chieuDai - 2, 1)} ${chuVi}`}
-              strokeDashoffset={-cung.doDich}
-              strokeLinecap="butt"
-            />
-          ))}
+          {cacCung.map((cung) => {
+            const dangChon = danhMucNoiBat === cung.danh_muc;
+            const biLamMo = danhMucNoiBat !== null && !dangChon;
+            return (
+              <circle
+                key={cung.danh_muc}
+                cx="90"
+                cy="90"
+                r={banKinh}
+                fill="none"
+                stroke={cung.mau.hex}
+                strokeWidth={dangChon ? "24" : "20"}
+                strokeDasharray={`${Math.max(cung.chieuDai - 2, 1)} ${chuVi}`}
+                strokeDashoffset={-cung.doDich}
+                strokeLinecap="butt"
+                className="transition-all duration-200 cursor-pointer"
+                style={{ opacity: biLamMo ? 0.3 : 1 }}
+                onMouseEnter={() => setDanhMucNoiBat(cung.danh_muc)}
+                onMouseLeave={() => setDanhMucNoiBat(null)}
+              />
+            );
+          })}
         </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
-          <span className="text-[11px] uppercase tracking-wider text-slate-400">
-            Tổng chi
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-5">
+          <span className="text-[11px] uppercase tracking-wider text-slate-400 truncate max-w-full">
+            {cungDangXem ? tenDanhMucHienThi(cungDangXem.danh_muc) : "Tổng chi"}
           </span>
           <span className="text-sm font-bold text-white tabular-nums mt-0.5">
-            {dinhDangTien(tongChi)}
+            {dinhDangTien(cungDangXem ? cungDangXem.tong_tien : tongChi)}
           </span>
+          {cungDangXem && (
+            <span className="text-[11px] font-semibold text-orange-400 tabular-nums mt-0.5">
+              {cungDangXem.phanTram}%
+            </span>
+          )}
         </div>
       </div>
 
-      <div className="flex-1 w-full space-y-2.5">
-        {cacCung.map((cung) => (
-          <div
-            key={cung.danh_muc}
-            className="flex items-center justify-between gap-3 text-sm"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span
-                className="w-2.5 h-2.5 rounded-full shrink-0"
-                style={{ backgroundColor: cung.mau.hex }}
-              />
-              <span className="text-slate-200 truncate">
-                {tenDanhMucHienThi(cung.danh_muc)}
+      <div className="flex-1 w-full space-y-1.5">
+        {cacCung.map((cung) => {
+          const dangChon = danhMucNoiBat === cung.danh_muc;
+          return (
+            <button
+              key={cung.danh_muc}
+              type="button"
+              onMouseEnter={() => setDanhMucNoiBat(cung.danh_muc)}
+              onMouseLeave={() => setDanhMucNoiBat(null)}
+              onFocus={() => setDanhMucNoiBat(cung.danh_muc)}
+              onBlur={() => setDanhMucNoiBat(null)}
+              className={`w-full flex items-center justify-between gap-3 text-sm px-2.5 py-1.5 rounded-xl transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${
+                dangChon ? "bg-[#1A1E26]" : "hover:bg-[#1A1E26]/60"
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: cung.mau.hex }}
+                />
+                <span className="text-slate-200 truncate">
+                  {tenDanhMucHienThi(cung.danh_muc)}
+                </span>
+                <span className="text-xs text-slate-400 tabular-nums">
+                  {cung.phanTram}%
+                </span>
+              </div>
+              <span className="font-semibold text-rose-400 tabular-nums shrink-0">
+                {dinhDangTien(cung.tong_tien)}
               </span>
-              <span className="text-xs text-slate-500 tabular-nums">
-                {cung.phanTram}%
-              </span>
-            </div>
-            <span className="font-semibold text-rose-400 tabular-nums shrink-0">
-              {dinhDangTien(cung.tong_tien)}
-            </span>
-          </div>
-        ))}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -210,12 +241,27 @@ export default function TabTongQuan({ token, onHetPhien }) {
       : 0;
   const phanTramThanh = Math.min(100, phanTramThuc);
 
-  const mauThanhHanMuc =
+  const trangThaiHanMuc =
     tongQuan && tongQuan.vuot_han_muc
-      ? "bg-rose-500"
+      ? {
+          nhan: "Vượt hạn mức",
+          thanh: "bg-rose-500",
+          badge: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+          chu: "text-rose-400",
+        }
       : phanTramThuc >= 75
-        ? "bg-orange-500"
-        : "bg-emerald-500";
+        ? {
+            nhan: "Sắp chạm ngưỡng",
+            thanh: "bg-orange-500",
+            badge: "bg-orange-500/15 text-orange-300 border-orange-500/30",
+            chu: "text-orange-400",
+          }
+        : {
+            nhan: "An toàn",
+            thanh: "bg-emerald-500",
+            badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+            chu: "text-emerald-400",
+          };
 
   return (
     <div className="flex flex-col gap-6">
@@ -393,29 +439,28 @@ export default function TabTongQuan({ token, onHetPhien }) {
 
             {tongQuan.han_muc !== null && (
               <div className="pt-1">
-                <div className="flex justify-between text-xs text-slate-400 mb-2 tabular-nums">
-                  <span>
-                    Đã chi{" "}
-                    <strong className="text-slate-200">
-                      {dinhDangTien(tongQuan.tong_chi)}
-                    </strong>{" "}
-                    / {dinhDangTien(tongQuan.han_muc)}
-                  </span>
-                  <span
-                    className={`font-semibold ${
-                      tongQuan.vuot_han_muc
-                        ? "text-rose-400"
-                        : phanTramThuc >= 75
-                          ? "text-orange-400"
-                          : "text-emerald-400"
-                    }`}
-                  >
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 mb-2 tabular-nums">
+                  <div className="flex items-center gap-2">
+                    <span>
+                      Đã chi{" "}
+                      <strong className="text-slate-200">
+                        {dinhDangTien(tongQuan.tong_chi)}
+                      </strong>{" "}
+                      / {dinhDangTien(tongQuan.han_muc)}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full border text-[11px] font-medium ${trangThaiHanMuc.badge}`}
+                    >
+                      {trangThaiHanMuc.nhan}
+                    </span>
+                  </div>
+                  <span className={`font-semibold ${trangThaiHanMuc.chu}`}>
                     {phanTramThuc}%
                   </span>
                 </div>
                 <div className="w-full h-3 bg-[#1A1E26] border border-[#262B36] rounded-full overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all duration-300 ${mauThanhHanMuc}`}
+                    className={`h-full rounded-full transition-all duration-300 ${trangThaiHanMuc.thanh}`}
                     style={{ width: `${phanTramThanh}%` }}
                   />
                 </div>
