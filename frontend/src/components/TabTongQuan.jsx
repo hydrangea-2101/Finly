@@ -186,7 +186,7 @@ export default function TabTongQuan({ token, onHetPhien }) {
                 <input
                   type="number"
                   min={1}
-                  step={1000}
+                  step={1}
                   value={nhapHanMuc}
                   onChange={(e) => setNhapHanMuc(e.target.value)}
                   placeholder="Ví dụ: 5000000"
