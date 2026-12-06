@@ -16,19 +16,21 @@ export default function ThanhDieuHuong({
 
   return (
     <>
-      {/* Sidebar trai cho Desktop */}
-      <aside className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-[#11141A] border-r border-[#262B36] z-20">
-        <div className="px-5 py-6 flex items-center gap-3 border-b border-[#262B36]/80">
+      {/* Sidebar trai cho Desktop — Editorial White */}
+      <aside className="hidden md:flex md:flex-col md:w-60 md:fixed md:inset-y-0 bg-white border-r border-[#EAECEF] z-20">
+        <div className="px-5 py-6 flex items-center gap-3">
           <LogoFinly />
           <div>
-            <span className="text-lg font-bold tracking-tight text-white block leading-none">
+            <span className="text-base font-bold tracking-tight text-[#111827] block leading-none">
               Finly
             </span>
-            <span className="text-xs text-slate-400">Personal Finance</span>
+            <span className="text-xs text-[#6B7280] mt-0.5 block">
+              Tài chính cá nhân
+            </span>
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-5 space-y-1.5">
+        <nav className="flex-1 px-3 py-2 space-y-1">
           {CAC_TAB.map((tab) => {
             const dangChon = tabDangChon === tab.ma;
             return (
@@ -37,31 +39,35 @@ export default function ThanhDieuHuong({
                 type="button"
                 aria-current={dangChon ? "page" : undefined}
                 onClick={() => onChonTab(tab.ma)}
-                className={`relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#11141A] ${
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
                   dangChon
-                    ? "bg-orange-500/12 text-orange-400 border border-orange-500/25"
-                    : "text-slate-400 hover:text-slate-100 hover:bg-[#1A1E26] border border-transparent"
+                    ? "bg-[#F1F3F6] text-[#111827]"
+                    : "text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F8FA]"
                 }`}
               >
-                {dangChon && (
-                  <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-orange-500" />
-                )}
-                <IconTab ma={tab.ma} className="w-5 h-5 shrink-0" />
+                <IconTab
+                  ma={tab.ma}
+                  className={`w-[18px] h-[18px] shrink-0 ${
+                    dangChon ? "text-[#111827]" : "text-slate-400"
+                  }`}
+                />
                 <span>{tab.nhan}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-[#262B36]/80 space-y-3">
-          <div className="flex items-center gap-3 px-2">
-            <div className="w-9 h-9 rounded-full bg-[#1A1E26] border border-[#262B36] text-orange-400 font-semibold text-sm flex items-center justify-center shrink-0">
+        <div className="p-4 border-t border-[#EAECEF] space-y-3">
+          <div className="flex items-center gap-3 px-1">
+            <div className="w-8 h-8 rounded-full bg-[#F1F3F6] border border-[#EAECEF] text-[#111827] font-semibold text-xs flex items-center justify-center shrink-0">
               {chuCaiDau}
             </div>
             <div className="min-w-0">
-              <p className="text-xs text-slate-400">Xin chào,</p>
-              <p className="text-sm font-medium text-slate-100 truncate">
+              <p className="text-xs font-medium text-[#111827] truncate">
                 {nguoiDung.ho_va_ten}
+              </p>
+              <p className="text-[11px] text-[#6B7280] truncate">
+                {nguoiDung.email || "Tài khoản cá nhân"}
               </p>
             </div>
           </div>
@@ -69,23 +75,23 @@ export default function ThanhDieuHuong({
           <button
             type="button"
             onClick={onDangXuat}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#11141A]"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-[#6B7280] hover:text-rose-600 hover:bg-rose-50 border border-[#EAECEF] hover:border-rose-200 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
           >
-            <IconDangXuat className="w-4 h-4" />
+            <IconDangXuat className="w-3.5 h-3.5" />
             <span>Đăng xuất</span>
           </button>
         </div>
       </aside>
 
       {/* Topbar toi gian cho Mobile */}
-      <header className="md:hidden sticky top-0 z-20 bg-[#11141A]/95 backdrop-blur border-b border-[#262B36] px-4 py-3 flex items-center justify-between">
+      <header className="md:hidden sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-[#EAECEF] px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <LogoFinly kichThuoc="w-8 h-8" />
           <div>
-            <span className="text-base font-bold text-white leading-none block">
+            <span className="text-base font-bold text-[#111827] leading-none block">
               Finly
             </span>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-[#6B7280]">
               {nguoiDung.ho_va_ten}
             </span>
           </div>
@@ -94,7 +100,7 @@ export default function ThanhDieuHuong({
         <button
           type="button"
           onClick={onDangXuat}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-rose-400 bg-rose-500/10 border border-rose-500/20 cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#6B7280] hover:text-rose-600 bg-[#F7F8FA] border border-[#EAECEF] cursor-pointer"
         >
           <IconDangXuat className="w-3.5 h-3.5" />
           <span>Đăng xuất</span>
@@ -102,7 +108,7 @@ export default function ThanhDieuHuong({
       </header>
 
       {/* Bottom Navigation Bar cho Mobile */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-[#11141A]/95 backdrop-blur border-t border-[#262B36] px-2 py-1.5 grid grid-cols-3 gap-1">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-[#EAECEF] px-2 py-1.5 grid grid-cols-3 gap-1">
         {CAC_TAB.map((tab) => {
           const dangChon = tabDangChon === tab.ma;
           return (
@@ -111,8 +117,8 @@ export default function ThanhDieuHuong({
               type="button"
               aria-current={dangChon ? "page" : undefined}
               onClick={() => onChonTab(tab.ma)}
-              className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${
-                dangChon ? "text-orange-400 bg-orange-500/10" : "text-slate-400"
+              className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
+                dangChon ? "text-[#111827] bg-[#F1F3F6]" : "text-[#6B7280]"
               }`}
             >
               <IconTab ma={tab.ma} className="w-5 h-5" />

@@ -35,21 +35,19 @@ export default function ManHinhXacThuc({ onDangNhapThanhCong }) {
   }
 
   return (
-    <div className="min-h-screen relative overflow-hidden flex items-center justify-center bg-[#0B0D10] p-4">
-      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[520px] h-[320px] rounded-full bg-orange-500/10 blur-3xl" />
-
-      <div className="relative w-full max-w-md bg-[#14171D] rounded-2xl border border-[#262B36] shadow-2xl shadow-black/50 p-6 sm:p-8">
+    <div className="min-h-screen flex items-center justify-center bg-[#F7F8FA] p-4">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-[#EAECEF] shadow-[0_8px_30px_rgba(16,24,40,0.06)] p-7 sm:p-8">
         <div className="flex flex-col items-center text-center mb-7">
-          <LogoFinly kichThuoc="w-12 h-12" />
-          <h1 className="text-2xl font-bold tracking-tight text-white mt-3">
+          <LogoFinly kichThuoc="w-11 h-11" />
+          <h1 className="text-2xl font-bold tracking-tight text-[#111827] mt-3.5">
             Finly
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Quản lý chi tiêu cá nhân theo tháng
+          <p className="text-sm text-[#6B7280] mt-1">
+            Quản lý chi tiêu cá nhân tinh gọn
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5 bg-[#0B0D10] p-1 rounded-xl border border-[#262B36] mb-6">
+        <div className="grid grid-cols-2 gap-1 bg-[#F1F3F6] p-1 rounded-xl mb-6">
           <button
             type="button"
             onClick={() => {
@@ -58,8 +56,8 @@ export default function ManHinhXacThuc({ onDangNhapThanhCong }) {
             }}
             className={`py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
               cheDo === "dang_nhap"
-                ? "bg-[#1A1E26] text-orange-400 border border-orange-500/25 shadow-sm"
-                : "text-slate-400 hover:text-slate-200 border border-transparent"
+                ? "bg-white text-[#111827] shadow-sm"
+                : "text-[#6B7280] hover:text-[#111827]"
             }`}
           >
             Đăng nhập
@@ -73,8 +71,8 @@ export default function ManHinhXacThuc({ onDangNhapThanhCong }) {
             }}
             className={`py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
               cheDo === "dang_ky"
-                ? "bg-[#1A1E26] text-orange-400 border border-orange-500/25 shadow-sm"
-                : "text-slate-400 hover:text-slate-200 border border-transparent"
+                ? "bg-white text-[#111827] shadow-sm"
+                : "text-[#6B7280] hover:text-[#111827]"
             }`}
           >
             Đăng ký
@@ -82,13 +80,13 @@ export default function ManHinhXacThuc({ onDangNhapThanhCong }) {
         </div>
 
         {thongBao && (
-          <div className="mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm">
+          <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
             {thongBao}
           </div>
         )}
 
         {loi && (
-          <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
+          <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
             {loi}
           </div>
         )}
@@ -98,7 +96,7 @@ export default function ManHinhXacThuc({ onDangNhapThanhCong }) {
             <div>
               <label
                 htmlFor="auth-ho-va-ten"
-                className="block text-sm font-medium text-slate-300 mb-1.5"
+                className="block text-sm font-medium text-[#374151] mb-1.5"
               >
                 Họ và tên
               </label>
@@ -111,7 +109,7 @@ export default function ManHinhXacThuc({ onDangNhapThanhCong }) {
                 value={hoVaTen}
                 onChange={(e) => setHoVaTen(e.target.value)}
                 placeholder="Nguyễn Văn An"
-                className="w-full px-3.5 py-2.5 bg-[#1A1E26] border border-[#262B36] rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition"
+                className="w-full px-3.5 py-2.5 bg-white border border-[#D1D5DB] rounded-xl text-sm text-[#111827] placeholder-slate-400 focus:outline-none focus:border-[#111827] focus:ring-1 focus:ring-[#111827] transition"
               />
             </div>
           )}
@@ -119,7 +117,7 @@ export default function ManHinhXacThuc({ onDangNhapThanhCong }) {
           <div>
             <label
               htmlFor="auth-email"
-              className="block text-sm font-medium text-slate-300 mb-1.5"
+              className="block text-sm font-medium text-[#374151] mb-1.5"
             >
               Email
             </label>
@@ -132,14 +130,14 @@ export default function ManHinhXacThuc({ onDangNhapThanhCong }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="an@example.com"
-              className="w-full px-3.5 py-2.5 bg-[#1A1E26] border border-[#262B36] rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition"
+              className="w-full px-3.5 py-2.5 bg-white border border-[#D1D5DB] rounded-xl text-sm text-[#111827] placeholder-slate-400 focus:outline-none focus:border-[#111827] focus:ring-1 focus:ring-[#111827] transition"
             />
           </div>
 
           <div>
             <label
               htmlFor="auth-mat-khau"
-              className="block text-sm font-medium text-slate-300 mb-1.5"
+              className="block text-sm font-medium text-[#374151] mb-1.5"
             >
               Mật khẩu
             </label>
@@ -155,14 +153,14 @@ export default function ManHinhXacThuc({ onDangNhapThanhCong }) {
               value={matKhau}
               onChange={(e) => setMatKhau(e.target.value)}
               placeholder="Tối thiểu 6 ký tự"
-              className="w-full px-3.5 py-2.5 bg-[#1A1E26] border border-[#262B36] rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition"
+              className="w-full px-3.5 py-2.5 bg-white border border-[#D1D5DB] rounded-xl text-sm text-[#111827] placeholder-slate-400 focus:outline-none focus:border-[#111827] focus:ring-1 focus:ring-[#111827] transition"
             />
           </div>
 
           <button
             type="submit"
             disabled={dangGui}
-            className="mt-1 w-full py-2.5 bg-orange-500 hover:bg-orange-600 disabled:bg-slate-700 disabled:text-slate-400 text-white font-semibold rounded-xl shadow-lg shadow-orange-500/20 transition cursor-pointer"
+            className="mt-1 w-full py-2.5 bg-[#111827] hover:bg-[#1F2937] disabled:bg-slate-300 text-white text-sm font-medium rounded-xl shadow-sm transition cursor-pointer"
           >
             {dangGui
               ? "Đang xử lý..."
