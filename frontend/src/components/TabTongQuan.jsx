@@ -6,12 +6,134 @@ import {
   tenDanhMucHienThi,
   xoaHanMuc,
 } from "../api/finlyApi";
+import { IconDanhMuc, layMauDanhMuc } from "./BieuTuong";
 
 function layThangHienTai() {
   const homNay = new Date();
   const nam = homNay.getFullYear();
   const thang = String(homNay.getMonth() + 1).padStart(2, "0");
   return `${nam}-${thang}`;
+}
+
+function BieuDoDonutChiTieu({ danhSachChi, tongChi }) {
+  const banKinh = 68;
+  const chuVi = 2 * Math.PI * banKinh;
+
+  if (danhSachChi.length === 0 || tongChi <= 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-8 text-center">
+        <svg viewBox="0 0 180 180" className="w-40 h-40">
+          <circle
+            cx="90"
+            cy="90"
+            r={banKinh}
+            fill="none"
+            stroke="#262B36"
+            strokeWidth="18"
+          />
+          <text
+            x="90"
+            y="86"
+            textAnchor="middle"
+            className="fill-slate-400 text-[11px]"
+          >
+            Tổng chi
+          </text>
+          <text
+            x="90"
+            y="105"
+            textAnchor="middle"
+            className="fill-slate-100 text-[15px] font-bold"
+          >
+            0 đ
+          </text>
+        </svg>
+        <p className="text-sm text-slate-400 mt-2">
+          Chưa có khoản chi nào trong tháng này.
+        </p>
+      </div>
+    );
+  }
+
+  let doDichTichLuy = 0;
+  const cacCung = danhSachChi.map((dm) => {
+    const tyLe = dm.tong_tien / tongChi;
+    const chieuDai = tyLe * chuVi;
+    const cung = {
+      ...dm,
+      tyLe,
+      phanTram: Math.round(tyLe * 100),
+      mau: layMauDanhMuc(dm.danh_muc),
+      chieuDai,
+      doDich: doDichTichLuy,
+    };
+    doDichTichLuy += chieuDai;
+    return cung;
+  });
+
+  return (
+    <div className="flex flex-col sm:flex-row items-center gap-6">
+      <div className="relative shrink-0">
+        <svg viewBox="0 0 180 180" className="w-44 h-44 -rotate-90">
+          <circle
+            cx="90"
+            cy="90"
+            r={banKinh}
+            fill="none"
+            stroke="#1A1E26"
+            strokeWidth="20"
+          />
+          {cacCung.map((cung) => (
+            <circle
+              key={cung.danh_muc}
+              cx="90"
+              cy="90"
+              r={banKinh}
+              fill="none"
+              stroke={cung.mau.hex}
+              strokeWidth="20"
+              strokeDasharray={`${Math.max(cung.chieuDai - 2, 1)} ${chuVi}`}
+              strokeDashoffset={-cung.doDich}
+              strokeLinecap="butt"
+            />
+          ))}
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+          <span className="text-[11px] uppercase tracking-wider text-slate-400">
+            Tổng chi
+          </span>
+          <span className="text-sm font-bold text-white tabular-nums mt-0.5">
+            {dinhDangTien(tongChi)}
+          </span>
+        </div>
+      </div>
+
+      <div className="flex-1 w-full space-y-2.5">
+        {cacCung.map((cung) => (
+          <div
+            key={cung.danh_muc}
+            className="flex items-center justify-between gap-3 text-sm"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span
+                className="w-2.5 h-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: cung.mau.hex }}
+              />
+              <span className="text-slate-200 truncate">
+                {tenDanhMucHienThi(cung.danh_muc)}
+              </span>
+              <span className="text-xs text-slate-500 tabular-nums">
+                {cung.phanTram}%
+              </span>
+            </div>
+            <span className="font-semibold text-rose-400 tabular-nums shrink-0">
+              {dinhDangTien(cung.tong_tien)}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export default function TabTongQuan({ token, onHetPhien }) {
@@ -82,119 +204,178 @@ export default function TabTongQuan({ token, onHetPhien }) {
     }
   }
 
-  const phanTramChi =
+  const phanTramThuc =
     tongQuan && tongQuan.han_muc
-      ? Math.min(100, Math.round((tongQuan.tong_chi / tongQuan.han_muc) * 100))
+      ? Math.round((tongQuan.tong_chi / tongQuan.han_muc) * 100)
       : 0;
+  const phanTramThanh = Math.min(100, phanTramThuc);
+
+  const mauThanhHanMuc =
+    tongQuan && tongQuan.vuot_han_muc
+      ? "bg-rose-500"
+      : phanTramThuc >= 75
+        ? "bg-orange-500"
+        : "bg-emerald-500";
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-[#14171D] border border-[#262B36] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-xl font-bold text-white tracking-tight">
             Tổng quan theo tháng
           </h2>
-          <p className="text-sm text-slate-500">
-            Theo dõi thu chi, hạn mức và cơ cấu chi tiêu theo danh mục
+          <p className="text-sm text-slate-400 mt-0.5">
+            Theo dõi dòng tiền, hạn mức chi tiêu và phân bổ theo danh mục
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <label className="text-sm font-medium text-slate-700">Tháng:</label>
+        <div className="flex items-center gap-2.5">
+          <label
+            htmlFor="chon-thang-tong-quan"
+            className="text-sm font-medium text-slate-300"
+          >
+            Tháng:
+          </label>
           <input
+            id="chon-thang-tong-quan"
             type="month"
             value={thang}
             onChange={(e) => {
               setThongBao("");
               setThang(e.target.value);
             }}
-            className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm"
+            className="px-3.5 py-2 bg-[#1A1E26] border border-[#262B36] rounded-xl text-sm text-slate-100 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
           />
         </div>
       </div>
 
       {loi && (
-        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+        <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
           {loi}
         </div>
       )}
       {thongBao && (
-        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
+        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm">
           {thongBao}
         </div>
       )}
 
       {dangTai || !tongQuan ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 text-slate-500 text-sm">
+        <div className="bg-[#14171D] border border-[#262B36] rounded-2xl p-8 text-slate-400 text-sm">
           Đang tải số liệu tháng {thang}...
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <p className="text-sm text-slate-500">Tổng thu</p>
-              <p className="text-2xl font-bold text-emerald-700 mt-1">
-                {dinhDangTien(tongQuan.tong_thu)}
-              </p>
+          {/* 4 the KPI dong deu */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="bg-[#14171D] border border-[#262B36] rounded-2xl p-5 flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Tổng thu
+                </p>
+                <p className="text-2xl font-bold text-emerald-400 tabular-nums mt-2">
+                  {dinhDangTien(tongQuan.tong_thu)}
+                </p>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 flex items-center justify-center shrink-0">
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 19V5M5 12l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <p className="text-sm text-slate-500">Tổng chi</p>
-              <p className="text-2xl font-bold text-rose-600 mt-1">
-                {dinhDangTien(tongQuan.tong_chi)}
-              </p>
+            <div className="bg-[#14171D] border border-[#262B36] rounded-2xl p-5 flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Tổng chi
+                </p>
+                <p className="text-2xl font-bold text-rose-400 tabular-nums mt-2">
+                  {dinhDangTien(tongQuan.tong_chi)}
+                </p>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/25 text-rose-400 flex items-center justify-center shrink-0">
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 5v14M19 12l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <p className="text-sm text-slate-500">Chênh lệch tháng</p>
-              <p
-                className={`text-2xl font-bold mt-1 ${
-                  tongQuan.chenh_lech >= 0 ? "text-emerald-700" : "text-rose-600"
-                }`}
-              >
-                {dinhDangTien(tongQuan.chenh_lech)}
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <p className="text-sm text-slate-500">Hạn mức tháng</p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">
-                {dinhDangTien(tongQuan.han_muc)}
-              </p>
-              {tongQuan.han_muc !== null && (
+            <div className="bg-[#14171D] border border-[#262B36] rounded-2xl p-5 flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Chênh lệch tháng
+                </p>
                 <p
-                  className={`text-xs font-medium mt-1 ${
-                    tongQuan.vuot_han_muc ? "text-rose-600" : "text-emerald-700"
+                  className={`text-2xl font-bold tabular-nums mt-2 ${
+                    tongQuan.chenh_lech >= 0 ? "text-emerald-400" : "text-rose-400"
                   }`}
                 >
-                  {tongQuan.vuot_han_muc
-                    ? `Vượt hạn mức ${dinhDangTien(Math.abs(tongQuan.con_lai_trong_han_muc))}`
-                    : `Còn lại ${dinhDangTien(tongQuan.con_lai_trong_han_muc)}`}
+                  {dinhDangTien(tongQuan.chenh_lech)}
                 </p>
-              )}
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/25 text-blue-400 flex items-center justify-center shrink-0">
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M4 17l6-6 4 4 6-8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="bg-[#14171D] border border-[#262B36] rounded-2xl p-5 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Hạn mức tháng
+                </p>
+                <p className="text-2xl font-bold text-white tabular-nums mt-2">
+                  {dinhDangTien(tongQuan.han_muc)}
+                </p>
+                {tongQuan.han_muc !== null && (
+                  <p
+                    className={`text-xs font-medium mt-1.5 tabular-nums ${
+                      tongQuan.vuot_han_muc ? "text-rose-400" : "text-emerald-400"
+                    }`}
+                  >
+                    {tongQuan.vuot_han_muc
+                      ? `Vượt ${dinhDangTien(Math.abs(tongQuan.con_lai_trong_han_muc))}`
+                      : `Còn lại ${dinhDangTien(tongQuan.con_lai_trong_han_muc)}`}
+                  </p>
+                )}
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-500/25 text-orange-400 flex items-center justify-center shrink-0">
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col gap-4">
+          {/* Khoi Thiet lap & Thanh tien do han muc */}
+          <div className="bg-[#14171D] border border-[#262B36] rounded-2xl p-5 flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="font-semibold text-slate-900">
-                Thiết lập hạn mức tháng {thang}
-              </h3>
+              <div>
+                <h3 className="font-semibold text-white">
+                  Thiết lập hạn mức tháng {thang}
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Đặt giới hạn chi tiêu để theo dõi mức độ an toàn trong tháng
+                </p>
+              </div>
               <form
                 onSubmit={xuLyLuuHanMuc}
                 className="flex flex-wrap items-center gap-2"
               >
                 <input
+                  id="nhap-han-muc"
                   type="number"
                   min={1}
                   step={1}
                   value={nhapHanMuc}
                   onChange={(e) => setNhapHanMuc(e.target.value)}
                   placeholder="Ví dụ: 5000000"
-                  className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm w-44"
+                  className="px-3.5 py-2 bg-[#1A1E26] border border-[#262B36] rounded-xl text-sm text-slate-100 placeholder-slate-500 w-44 tabular-nums focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg cursor-pointer"
+                  className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-xl shadow-sm shadow-orange-500/20 transition cursor-pointer"
                 >
                   Lưu hạn mức
                 </button>
@@ -202,7 +383,7 @@ export default function TabTongQuan({ token, onHetPhien }) {
                   <button
                     type="button"
                     onClick={xuLyXoaHanMuc}
-                    className="px-3 py-1.5 border border-rose-200 text-rose-600 hover:bg-rose-50 text-sm font-medium rounded-lg cursor-pointer"
+                    className="px-3.5 py-2 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-400 text-sm font-medium rounded-xl transition cursor-pointer"
                   >
                     Xóa hạn mức
                   </button>
@@ -211,81 +392,98 @@ export default function TabTongQuan({ token, onHetPhien }) {
             </div>
 
             {tongQuan.han_muc !== null && (
-              <div>
-                <div className="flex justify-between text-xs text-slate-600 mb-1">
+              <div className="pt-1">
+                <div className="flex justify-between text-xs text-slate-400 mb-2 tabular-nums">
                   <span>
-                    Đã chi {dinhDangTien(tongQuan.tong_chi)} /{" "}
-                    {dinhDangTien(tongQuan.han_muc)}
+                    Đã chi{" "}
+                    <strong className="text-slate-200">
+                      {dinhDangTien(tongQuan.tong_chi)}
+                    </strong>{" "}
+                    / {dinhDangTien(tongQuan.han_muc)}
                   </span>
-                  <span>
-                    {Math.round((tongQuan.tong_chi / tongQuan.han_muc) * 100)}%
+                  <span
+                    className={`font-semibold ${
+                      tongQuan.vuot_han_muc
+                        ? "text-rose-400"
+                        : phanTramThuc >= 75
+                          ? "text-orange-400"
+                          : "text-emerald-400"
+                    }`}
+                  >
+                    {phanTramThuc}%
                   </span>
                 </div>
-                <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div className="w-full h-3 bg-[#1A1E26] border border-[#262B36] rounded-full overflow-hidden">
                   <div
-                    className={`h-full transition-all ${
-                      tongQuan.vuot_han_muc ? "bg-rose-500" : "bg-emerald-500"
-                    }`}
-                    style={{ width: `${phanTramChi}%` }}
+                    className={`h-full rounded-full transition-all duration-300 ${mauThanhHanMuc}`}
+                    style={{ width: `${phanTramThanh}%` }}
                   />
                 </div>
               </div>
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-5">
-              <h3 className="font-semibold text-slate-900 mb-3">
-                Chi theo danh mục
+          {/* 2 cot: Donut Chi tieu + Chi tiet Thu theo danh muc */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="bg-[#14171D] border border-[#262B36] rounded-2xl p-5">
+              <h3 className="font-semibold text-white mb-4">
+                Phân bổ chi tiêu theo danh mục
               </h3>
-              {tongQuan.chi_theo_danh_muc.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  Chưa có khoản chi nào trong tháng này.
-                </p>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  {tongQuan.chi_theo_danh_muc.map((dm) => (
-                    <div
-                      key={dm.danh_muc}
-                      className="flex justify-between items-center py-2 border-b border-slate-100 last:border-0 text-sm"
-                    >
-                      <span className="text-slate-700">
-                        {tenDanhMucHienThi(dm.danh_muc)}
-                      </span>
-                      <span className="font-semibold text-rose-600">
-                        {dinhDangTien(dm.tong_tien)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <BieuDoDonutChiTieu
+                danhSachChi={tongQuan.chi_theo_danh_muc}
+                tongChi={tongQuan.tong_chi}
+              />
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-5">
-              <h3 className="font-semibold text-slate-900 mb-3">
-                Thu theo danh mục
-              </h3>
-              {tongQuan.thu_theo_danh_muc.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  Chưa có khoản thu nào trong tháng này.
-                </p>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  {tongQuan.thu_theo_danh_muc.map((dm) => (
-                    <div
-                      key={dm.danh_muc}
-                      className="flex justify-between items-center py-2 border-b border-slate-100 last:border-0 text-sm"
-                    >
-                      <span className="text-slate-700">
-                        {tenDanhMucHienThi(dm.danh_muc)}
-                      </span>
-                      <span className="font-semibold text-emerald-700">
-                        {dinhDangTien(dm.tong_tien)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
+            <div className="bg-[#14171D] border border-[#262B36] rounded-2xl p-5 flex flex-col gap-5">
+              <div>
+                <h3 className="font-semibold text-white mb-3">
+                  Thu theo danh mục
+                </h3>
+                {tongQuan.thu_theo_danh_muc.length === 0 ? (
+                  <p className="text-sm text-slate-400">
+                    Chưa có khoản thu nào trong tháng này.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {tongQuan.thu_theo_danh_muc.map((dm) => {
+                      const mau = layMauDanhMuc(dm.danh_muc);
+                      const tyLe =
+                        tongQuan.tong_thu > 0
+                          ? Math.round((dm.tong_tien / tongQuan.tong_thu) * 100)
+                          : 0;
+                      return (
+                        <div key={dm.danh_muc} className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-3 text-sm">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${mau.nen}`}
+                              >
+                                <IconDanhMuc maDanhMuc={dm.danh_muc} />
+                              </span>
+                              <span className="text-slate-200 truncate">
+                                {tenDanhMucHienThi(dm.danh_muc)}
+                              </span>
+                            </div>
+                            <span className="font-semibold text-emerald-400 tabular-nums shrink-0">
+                              +{dinhDangTien(dm.tong_tien)}
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 bg-[#1A1E26] rounded-full overflow-hidden">
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${tyLe}%`,
+                                backgroundColor: mau.hex,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </>
