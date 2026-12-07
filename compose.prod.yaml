@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: finly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thieu POSTGRES_PASSWORD trong .env}
+      POSTGRES_DB: finly_db
+    volumes:
+      - "finly_pg_data:/var/lib/postgresql/data"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "finly", "-d", "finly_db"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: "postgresql://finly:${POSTGRES_PASSWORD:?Thieu POSTGRES_PASSWORD trong .env}@db:5432/finly_db"
+      SECRET_KEY: "${SECRET_KEY:?Thieu SECRET_KEY trong .env}"
+      CORS_ORIGINS: "https://${DOMAIN_NAME:?Thieu DOMAIN_NAME trong .env}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ""
+    restart: unless-stopped
+    depends_on:
+      - api
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN_NAME: "${DOMAIN_NAME:?Thieu DOMAIN_NAME trong .env}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - "./Caddyfile:/etc/caddy/Caddyfile:ro"
+      - "caddy_data:/data"
+      - "caddy_config:/config"
+    depends_on:
+      - api
+      - frontend
+
+volumes:
+  finly_pg_data:
+  caddy_data:
+  caddy_config:
