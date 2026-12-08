@@ -48,6 +48,9 @@ jobs:
       - name: Chay tach
         run: tach check
 
+      - name: Chay custom lint
+        run: python scripts/kiem_tra_luat_rieng.py
+
       - name: Chay pytest
         env:
           TEST_DATABASE_URL: "postgresql://finly:finly_test_pass@localhost:5432/finly_test"
