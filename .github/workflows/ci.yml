@@ -1,4 +1,4 @@
-name: CI/CD
+name: CI
 
 on:
   push:
@@ -48,6 +48,9 @@ jobs:
       - name: Chay tach
         run: tach check
 
+      - name: Chay custom lint
+        run: python scripts/kiem_tra_luat_rieng.py
+
       - name: Chay pytest
         env:
           TEST_DATABASE_URL: "postgresql://finly:finly_test_pass@localhost:5432/finly_test"
@@ -72,27 +75,3 @@ jobs:
 
       - name: Build frontend
         run: npm run build
-
-  deploy:
-    runs-on: ubuntu-latest
-    needs: [kiem_tra, kiem_tra_frontend]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    steps:
-      - name: Trien khai len VPS qua SSH
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-        run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy_key "$VPS_USER@$VPS_HOST" << 'EOF'
-            set -e
-            cd ~/Finly
-            git pull --ff-only origin main
-            docker compose -f compose.prod.yaml up -d --build
-            docker image prune -f
-          EOF
