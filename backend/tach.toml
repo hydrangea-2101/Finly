@@ -1,5 +1,5 @@
 source_roots = ["."]
-exclude = ["tests/**"]
+exclude = ["tests/**", "scripts/**"]
 exact = true
 root_module = "forbid"
 
